@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: easytravel
+    tier: loadgen
+  name: headless-loadgen
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: loadgen
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: loadgen
+        app.kubernetes.io/name: easytravel-headless-loadgen
+        app.kubernetes.io/instance: easytravel-headless-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: headless-loadgen
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "low"
+        tier: loadgen
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-headless-loadgen:2.0.0.3408
+        name: headless-loadgen
+        envFrom:
+        - configMapRef:
+            name: easytravel-config
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 1024Mi
+          requests:
+            cpu: 250m
+            memory: 512Mi

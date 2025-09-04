@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: easytravel
+    tier: loadgen
+  name: loadgen
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: loadgen
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: loadgen
+        app.kubernetes.io/name: easytravel-loadgen
+        app.kubernetes.io/instance: easytravel-loadgen-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: loadgen
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "low"
+        tier: loadgen
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-loadgen:2.0.0.3408
+        name: loadgen
+        env:
+        - name: ET_FRONTEND_URL
+          value: "http://easytravel-www:80"
+        - name: ET_BACKEND_URL
+          value: "http://easytravel-backend:8080"
+        - name: ET_PROBLEMS
+          value: "BadCacheSynchronization,DatabaseCleanup,DatabaseSlowdown,FetchSizeTooSmall,JourneySearchError404,JourneySearchError500,LoginProblems,MobileErrors,TravellersOptionBox"
+        - name: ET_VISIT_NUMBER
+          value: "2"
+        - name: ET_APM_SERVER_DEFAULT
+          value: APM
+        - name: CATALINA_OPTS
+          value: "-Dconfig.apmServerDefault=APM -XX:+UseContainerSupport -XX:MaxRAMPercentage=90"         
+        resources:
+          limits:
+            cpu: 800m
+            memory: 1024Mi
+          requests:
+            cpu: 600m
+            memory: 512Mi

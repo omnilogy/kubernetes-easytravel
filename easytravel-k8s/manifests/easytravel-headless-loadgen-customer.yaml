@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: easytravel
+    tier: loadgen
+  name: headless-loadgen-customer
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: loadgen
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: loadgen
+        app.kubernetes.io/name: easytravel-headless-loadgen
+        app.kubernetes.io/instance: easytravel-headless-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: headless-loadgen
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "low"
+        tier: loadgen
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-headless-loadgen:2.0.0.3408
+        name: headless-loadgen-customer
+        env:
+        - name: ET_FRONTEND_URL
+          value: "http://easytravel-www:80"
+        - name: ET_VISIT_NUMBER
+          value: "2"   
+        - name: MAX_CHROME_DRIVERS
+          value: "4"    
+        - name: SCENARIO_NAME
+          value: "Headless Customer Scenario"
+        - name: ET_PROBLEMS
+          value: "BadCacheSynchronization,DatabaseCleanup,DatabaseSlowdown,FetchSizeTooSmall,JourneySearchError404,JourneySearchError500,LoginProblems,MobileErrors,TravellersOptionBox"
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 1024Mi
+          requests:
+            cpu: 800m
+            memory: 512Mi

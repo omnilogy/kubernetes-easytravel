@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: easytravel-mongodb
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: mongodb
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: mongodb
+        app.kubernetes.io/name: easytravel-mongodb
+        app.kubernetes.io/instance: easytravel-mongodb-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "high"
+        tier: mongodb
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-mongodb:2.0.0.3408
+        name: easytravel-mongodb
+        ports:
+        - containerPort: 27017
+          name: main
+        - containerPort: 28017
+          name: secondary
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: easytravel
+    tier: mongodb
+  name: easytravel-mongodb
+  namespace: easytravel2
+spec:
+  type: ClusterIP
+  ports:
+  - port: 27017
+    name: main
+    targetPort: 27017
+    protocol: TCP
+  - port: 28017
+    name: secondary
+    targetPort: 28017
+    protocol: TCP
+  selector:
+    app: easytravel
+    tier: mongodb

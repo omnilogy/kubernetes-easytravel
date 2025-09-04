@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: easytravel-www
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: web
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: web
+        app.kubernetes.io/name: easytravel-nginx
+        app.kubernetes.io/instance: easytravel-nginx-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: webserver
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "high"
+        tier: web
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-nginx:2.0.0.3408
+        name: easytravel-www
+        envFrom:
+        - configMapRef:
+            name: easytravel-config
+        ports:
+        - containerPort: 80
+          name: customer
+        - containerPort: 9079
+          name: angular
+        - containerPort: 8080
+          name: backend
+        resources:
+          limits:
+            cpu: 200m
+            memory: 256Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: easytravel
+    tier: web
+  name: easytravel-www
+  namespace: easytravel2
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30001
+    name: customer
+    protocol: TCP
+  - port: 9079
+    targetPort: 9079
+    nodePort: 30002
+    name: angular
+    protocol: TCP
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30010
+    name: backend
+    protocol: TCP
+  selector:
+    app: easytravel
+    tier: web
+  type: NodePort

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: easytravel-angular-frontend
+  namespace: easytravel2
+spec:
+  selector:
+    matchLabels:
+      app: easytravel
+      tier: angular-frontend
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easytravel
+        tier: angular-frontend
+        app.kubernetes.io/name: easytravel-angular-frontend
+        app.kubernetes.io/instance: easytravel-angular-frontend-1.0.0
+        app.kubernetes.io/version: "1.0.0"
+        app.kubernetes.io/component: angular-frontend
+        app.kubernetes.io/part-of: easytravel
+      annotations:
+        contact: "demo@dynatrace.com"
+        priority: "high"
+        tier: angular-frontend
+        app: easytravel
+    spec:
+      containers:
+      - image: dynatrace/easytravel-angular-frontend:2.0.0.3408
+        name: easytravel-angular-frontend
+        envFrom:
+        - configMapRef:
+            name: easytravel-config
+        - secretRef:
+            name: mongo-credentials
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            cpu: 200m
+            memory: 512Mi
+          requests:
+            cpu: 20m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: easytravel
+    tier: angular-frontend
+  name: easytravel-angular-frontend
+  namespace: easytravel2
+spec:
+  ports:
+  - port: 8080
+    targetPort: 8080
+  selector:
+    app: easytravel
+    tier: angular-frontend
+  type: ClusterIP
