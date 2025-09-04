@@ -33,6 +33,14 @@ spec:
           key: node-role.kubernetes.io/control-plane
           operator: Exists
 
+      oneAgentResources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 300m
+          memory: 768Mi
+
   activeGate:
 
     capabilities:
@@ -43,10 +51,10 @@ spec:
 
     resources:
       requests:
-        cpu: 500m
+        cpu: 256m
         memory: 512Mi
       limits:
-        cpu: 1000m
-        memory: 1.5Gi
+        cpu: 512m
+        memory: 1Gi
 
   logMonitoring: {}
